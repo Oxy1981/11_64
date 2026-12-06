@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CSS Flexbox та CSS Grid — інтерактив</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2330;--mu:#5d667a;--ac:#4f46e5;--ok:#15803d;--okb:#dcfce7;--no:#b91c1c;--nob:#fee2e2;--bd:#d9dded;--cd:#101828;--cdt:#e5e7eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#1a1f33;--tx:#e8eaf2;--mu:#9aa3b8;--ac:#818cf8;--ok:#4ade80;--okb:#12301f;--no:#f87171;--nob:#3a1717;--bd:#2f3654;--cd:#0a0d18}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#1a1f33;--tx:#e8eaf2;--mu:#9aa3b8;--ac:#818cf8;--ok:#4ade80;--okb:#12301f;--no:#f87171;--nob:#3a1717;--bd:#2f3654;--cd:#0a0d18}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0}h2{font-size:1.2rem;margin:20px 0 8px}h3{font-size:1rem;margin:12px 0 6px}
+nav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5}
+nav button{flex:1;min-width:90px;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+section{display:none}section.on{display:block}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+pre{background:var(--cd);color:var(--cdt);padding:12px;border-radius:8px;overflow-x:auto;font-size:.85rem;margin:8px 0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(127,127,160,.18);padding:1px 5px;border-radius:4px;font-size:.9em}pre code{background:none;padding:0}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}td,th{border:1px solid var(--bd);padding:7px;text-align:left;vertical-align:top}th{background:rgba(127,127,160,.15)}
+.tip{border-left:4px solid var(--ac);padding:8px 12px;background:rgba(127,127,160,.12);border-radius:6px}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin-top:8px}button:disabled{opacity:.5;cursor:default}
+select,input[type=text]{font:inherit;padding:5px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx);max-width:100%}
+label{display:block;margin:3px 0}.fb{margin-top:8px;padding:8px;border-radius:8px;display:none}.fb.ok{display:block;background:var(--okb);color:var(--ok)}.fb.no{display:block;background:var(--nob);color:var(--no)}
+.pv{border:2px dashed var(--bd);border-radius:8px;height:150px;margin:8px 0;padding:6px;gap:6px}.pv i{font-style:normal;background:var(--ac);color:#fff;border-radius:6px;padding:6px 12px;display:block;text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.big{font-size:2rem;font-weight:700}.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar div{height:100%;background:var(--ac)}
+</style></head><body><div class="w">
+<h1>Сучасні методи компонування макету: CSS Flexbox та CSS Grid</h1>
+<div style="color:var(--mu)">11 клас · Веб-технології · Тренажер — 4 бали, тест — 8 балів</div>
+<nav id="nav"><button data-t="th" class="on">Теорія</button><button data-t="tr">Тренажер</button><button data-t="ts">Тест</button><button data-t="gr">Оцінка</button></nav>
+
+<section id="th" class="on">
+<div class="c"><h2>1. Моделі компонування: 1D проти 2D</h2>
+<p>Щоб блок керував розташуванням дочірніх елементів, йому задають <code>display: flex</code> або <code>display: grid</code>.</p>
+<ul><li><b>Flexbox</b> — одновимірна (1D) модель: працює вздовж однієї осі, елементи в рядок або в стовпчик. Макет будується <b>від контенту</b>.</li>
+<li><b>Grid</b> — двовимірна (2D) модель: керує рядками й стовпцями одночасно. Макет будується <b>від контейнера</b>: спочатку сітка, потім контент у комірках.</li></ul></div>
+
+<div class="c"><h2>2. CSS Flexbox</h2>
+<p>Батьківський елемент з <code>display: flex</code> — flex-контейнер, його прямі нащадки — flex-елементи.</p>
+<h3>Дві осі</h3>
+<p><b>Основна вісь</b> задається <code>flex-direction</code>: <code>row</code> (за замовчуванням, зліва направо), <code>row-reverse</code>, <code>column</code> (зверху вниз), <code>column-reverse</code>. <b>Поперечна вісь</b> завжди перпендикулярна основній.</p>
+<h3>Властивості контейнера</h3>
+<ul><li><code>justify-content</code> — розподіл простору вздовж основної осі: <code>flex-start</code>, <code>center</code>, <code>flex-end</code>, <code>space-between</code> (ідеально для шапки сайту), <code>space-around</code>, <code>space-evenly</code>.</li>
+<li><code>align-items</code> — вирівнювання вздовж поперечної осі: <code>stretch</code> (за замовчуванням), <code>center</code>, <code>flex-start</code>, <code>flex-end</code>.</li>
+<li><code>flex-wrap</code> — перенесення: <code>nowrap</code> (стискати в один рядок) або <code>wrap</code>.</li>
+<li><code>gap</code> — чистий проміжок між елементами без <code>margin</code>.</li></ul>
+<h3>Властивості елементів</h3>
+<ul><li><code>flex-grow</code> — коефіцієнт зростання (<code>1</code> забирає весь вільний простір);</li>
+<li><code>flex-shrink</code> — коефіцієнт стискання (<code>0</code> забороняє стискатися);</li>
+<li><code>flex-basis</code> — початковий розмір до розподілу простору;</li>
+<li><code>order</code> — візуальний порядок без зміни HTML (за замовчуванням <code>0</code>, <code>-1</code> — першим).</li></ul>
+<div class="tip">Ідеальне центрування за 3 рядки:</div>
+<pre><code>.center-box {
+  display: flex;
+  justify-content: center; /* основна вісь */
+  align-items: center;     /* поперечна вісь */
+  min-height: 100vh;
+}</code></pre></div>
+
+<div class="c"><h2>3. CSS Grid</h2>
+<p>Сітка створюється через <code>display: grid</code>. <code>grid-template-columns</code> задає стовпці, <code>grid-template-rows</code> — рядки. Одиниця <b><code>fr</code></b> (fraction) ділить вільний простір на пропорційні частини, <code>repeat()</code> спрощує запис однакових колонок.</p>
+<pre><code>.grid-container {
+  display: grid;
+  grid-template-columns: 250px 2fr 1fr; /* або repeat(4, 1fr) */
+  gap: 20px;
+}</code></pre>
+<h3>Іменовані області</h3>
+<pre><code>.page-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  grid-template-rows: 70px 1fr 50px;
+  grid-template-areas:
+    "header  header"
+    "sidebar main"
+    "footer  footer";
+  gap: 15px; min-height: 100vh;
+}
+header { grid-area: header; }
+aside  { grid-area: sidebar; }
+main   { grid-area: main; }
+footer { grid-area: footer; }</code></pre>
+<p>Для смартфона достатньо в медіа-запиті змінити <code>grid-template-columns: 1fr</code> і переписати <code>grid-template-areas</code> в один стовпчик.</p>
+<h3>«Розумна» сітка без медіа-запитів</h3>
+<pre><code>grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));</code></pre>
+<p>Браузер сам обчислює, скільки карток завширшки щонайменше 250px вміститься в рядок, і переносить зайві вниз.</p></div>
+
+<div class="c"><h2>4. Порівняння та синергія</h2><div class="tw"><table>
+<tr><th>Критерій</th><th>Flexbox</th><th>Grid</th></tr>
+<tr><td>Вимірність</td><td>1D (рядок або стовпець)</td><td>2D (рядки й стовпці одночасно)</td></tr>
+<tr><td>Принцип</td><td>Від контенту (гнучкий потік)</td><td>Від контейнера (жорстка сітка)</td></tr>
+<tr><td>Вирівнювання</td><td>По основній та поперечній осях</td><td>Усередині комірок і всієї сітки</td></tr>
+<tr><td>Застосування</td><td>Меню, ряд кнопок, центрування іконок, картка товару всередині</td><td>Каркас сайту, галерея, каталог, дашборди</td></tr></table></div>
+<p class="tip"><b>Золоте правило:</b> Grid — для загального скелета сторінки (макрорівень), Flexbox — для вирівнювання дрібних елементів усередині комірок (мікрорівень, наприклад логотип і меню в <code>&lt;header&gt;</code>).</p></div>
+</section>
+
+<section id="tr"><div class="c"><b>Тренажер:</b> 4 завдання по 1 балу. Змінюйте значення — прев’ю оновлюється наживо, потім натисніть «Перевірити». <span id="trs" style="float:right"></span></div>
+<div id="trl"></div></section>
+
+<section id="ts"><div class="c"><b>Тест:</b> 10 завдань різних типів, разом 8 балів (бали вказано біля кожного). Кожне завдання перевіряється окремо, відповідь після перевірки фіксується.</div>
+<div id="tsl"></div></section>
+
+<section id="gr"><div class="c" id="grc"></div></section>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const tr=[0,0,0,0],ts=Array(10).fill(null),tdone=[0,0,0,0];
+$$('#nav button').forEach(b=>b.onclick=()=>{$$('#nav button').forEach(x=>x.classList.toggle('on',x==b));$$('section').forEach(s=>s.classList.toggle('on',s.id==b.dataset.t));if(b.dataset.t=='gr')grade();scrollTo(0,0)});
+const opts=(a,sel)=>a.map(v=>`<option>${v}</option>`).join('');
+const sl=(n,a)=>`<select data-n="${n}">${opts(a)}</select>`;
+const rd=(n,a)=>a.map((t,i)=>`<label><input type="radio" name="${n}" value="${i}"> ${t}</label>`).join('');
+function fb(el,ok,msg,part){const f=$('.fb',el);f.className='fb '+(ok?'ok':'no');f.innerHTML=msg}
+/* ТРЕНАЖЕР */
+const TR=[
+{h:`<p>Завдання 1. Розташуйте елементи так, щоб вони були притиснуті до країв по горизонталі (проміжки між ними однакові) і стояли по центру по вертикалі.</p><div class="pv" style="display:flex"><i>1</i><i>2</i><i>3</i></div><div class="row">justify-content: ${sl('j',['flex-start','center','flex-end','space-between','space-around'])} align-items: ${sl('a',['stretch','flex-start','center','flex-end'])}</div>`,
+ u(r){const p=$('.pv',r);p.style.justifyContent=$('[data-n=j]',r).value;p.style.alignItems=$('[data-n=a]',r).value},
+ f(r){return $('[data-n=j]',r).value=='space-between'&&$('[data-n=a]',r).value=='center'},e:'Потрібно justify-content: space-between; align-items: center.'},
+{h:`<p>Завдання 2. Розташуйте елементи в стовпчик, притиснуті до правого краю контейнера.</p><div class="pv" style="display:flex;overflow:auto"><i>1</i><i>2</i><i>3</i></div><div class="row">flex-direction: ${sl('d',['row','row-reverse','column','column-reverse'])} align-items: ${sl('a',['stretch','flex-start','center','flex-end'])}</div>`,
+ u(r){const p=$('.pv',r);p.style.flexDirection=$('[data-n=d]',r).value;p.style.alignItems=$('[data-n=a]',r).value},
+ f(r){return $('[data-n=d]',r).value=='column'&&$('[data-n=a]',r).value=='flex-end'},e:'У column основна вісь вертикальна, тож правий край — це кінець поперечної осі: align-items: flex-end.'},
+{h:`<p>Завдання 3. Grid: запишіть <code>grid-template-columns</code> для трьох стовпців, де середній удвічі ширший за кожен із бічних (однакових).</p><div class="pv" style="display:grid;gap:6px;height:auto;min-height:80px"><i>1</i><i>2</i><i>3</i></div><div class="row"><code>grid-template-columns:</code> <input type="text" id="gc" placeholder="наприклад, 1fr 1fr 1fr" size="22"></div>`,
+ u(r){const p=$('.pv',r);p.style.gridTemplateColumns='';p.style.gridTemplateColumns=$('#gc',r).value.replace(/^[^:]*:/,'').replace(/;/g,'').trim()},
+ f(r){const a=getComputedStyle($('.pv',r)).gridTemplateColumns.split(' ').map(parseFloat);return a.length==3&&a.every(x=>x>0)&&Math.abs(a[1]/a[0]-2)<.05&&Math.abs(a[2]-a[0])<1},e:'Наприклад: 1fr 2fr 1fr.'},
+{h:`<p>Завдання 4. Оберіть оптимальну технологію для кожного випадку.</p>${[['Горизонтальне навігаційне меню','f'],['Каркас сторінки: header, sidebar, main, footer','g'],['Фотогалерея з рядів і стовпців','g'],['Центрування іконки всередині кнопки','f']].map((x,i)=>`<div class="row"><span style="flex:1;min-width:200px">${x[0]}</span><label><input type="radio" name="s${i}" value="f"> Flexbox</label><label><input type="radio" name="s${i}" value="g"> Grid</label></div>`).join('')}`,
+ u(){},f(r){return ['f','g','g','f'].every((v,i)=>{const c=$(`[name=s${i}]:checked`,r);return c&&c.value==v})},e:'Меню та іконка — 1D, Flexbox. Каркас і галерея — 2D, Grid.'}];
+$('#trl').innerHTML=TR.map((t,i)=>`<div class="c" id="t${i}">${t.h}<button class="b">Перевірити</button><div class="fb"></div></div>`).join('');
+TR.forEach((t,i)=>{const r=$('#t'+i);t.u(r);$$('select,input',r).forEach(x=>x.addEventListener('input',()=>t.u(r)));$('button',r).onclick=function(){if(tdone[i])return;const ok=t.f(r);tdone[i]=1;tr[i]=ok?1:0;this.disabled=true;fb(r,ok,ok?'✅ Правильно! +1 бал':'❌ Неправильно. '+t.e);$('#trs').textContent='Бали: '+tr.reduce((a,b)=>a+b)+' / 4'}});
+/* ТЕСТ */
+const mc=(q,a,c,p,e)=>({p,h:`<p>${q}</p>`+rd('q',a),f:r=>{const x=$('input[type=radio]:checked',r);return x&&x.value==c?1:0},e});
+const TS=[
+mc('Flexbox — це модель компонування, яка є…',['двовимірною (2D)','одновимірною (1D)','тривимірною (3D)','придатною лише для таблиць'],1,.5,'Flexbox працює вздовж однієї осі за раз.'),
+mc('Яка властивість розподіляє вільний простір вздовж <b>основної</b> осі flex-контейнера?',['align-items','justify-content','flex-wrap','order'],1,.5,'Це justify-content; align-items працює з поперечною віссю.'),
+mc('Що означає запис <code>grid-template-columns: 1fr 3fr</code>?',['Дві колонки по 1px і 3px','Дві колонки: друга втричі ширша за першу','Три колонки','Одна колонка завширшки 4fr'],1,.5,'fr ділить вільний простір пропорційно: 1 частка до 3 часток.'),
+{p:.5,h:'<p>Правда чи ні: значення <code>align-items</code> за замовчуванням — <code>stretch</code>, тобто елементи розтягуються на всю висоту контейнера (для <code>row</code>).</p>'+rd('q',['Правда','Неправда']),f:r=>{const x=$('input[type=radio]:checked',r);return x&&x.value==0?1:0},e:'Так, stretch — значення за замовчуванням.'},
+{p:.5,h:'<p>Впишіть властивість, що задає чистий проміжок між елементами без використання margin:</p><input type="text" id="fi" placeholder="властивість">',f:r=>/^gap$/i.test($('#fi',r).value.trim().replace(/[:;]/g,''))?1:0,e:'Правильна відповідь: gap.'},
+{p:1.5,h:'<p>Поєднайте властивість з описом:</p>'+[['flex-grow',2],['flex-shrink',0],['flex-basis',3],['order',1]].map(x=>`<div class="row"><code style="min-width:110px">${x[0]}</code>${`<select data-v="${x[1]}"><option value="">—</option>${['коефіцієнт стискання','візуальний порядок елемента','коефіцієнт зростання','початковий розмір'].map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select>`}</div>`).join(''),
+ f:r=>{const s=$$('select',r);return s.filter(x=>x.value!==''&&x.value==x.dataset.v).length/4},e:'flex-grow — зростання, flex-shrink — стискання, flex-basis — початковий розмір, order — візуальний порядок.'},
+{p:1,h:'<p>Оберіть <b>усі</b> завдання, для яких краще підходить Grid:</p>'+['Каркас сторінки Header/Main/Aside/Footer','Каталог товарів у вигляді сітки','Ряд кнопок у панелі','Дашборд із блоками різного розміру','Центрування логотипа в шапці'].map((t,i)=>`<label><input type="checkbox" value="${i}"> ${t}</label>`).join(''),
+ f:r=>{const c=$$('input:checked',r).map(x=>+x.value);const g=c.filter(i=>[0,1,3].includes(i)).length,b=c.length-g;return Math.max(0,g-b)/3},e:'Grid: каркас, каталог, дашборд (2D). Ряд кнопок і центрування — задачі для Flexbox.'},
+{p:1,h:'<p>Розташуйте етапи верстки сторінки від макрорівня до мікрорівня (1 — перший):</p>'+['display: flex у header для логотипа й меню','display: grid на контейнері сторінки','grid-template-areas із назвами header, sidebar, main, footer','grid-area для кожного блоку'].map((t,i)=>`<div class="row"><select data-v="${[3,0,1,2][i]}"><option value="">№</option>${[1,2,3,4].map((n,j)=>`<option value="${j}">${n}</option>`).join('')}</select> ${t}</div>`).join(''),
+ f:r=>$$('select',r).every(x=>x.value!==''&&x.value==x.dataset.v)?1:0,e:'Порядок: grid на контейнері → grid-template-areas → grid-area → flex усередині header.'},
+{p:1.5,h:'<p>Заповніть пропуски в «розумній» сітці:</p><pre><code>.cards {\n  display: '+sl('a',['—','flex','grid'])+';\n  grid-template-columns: repeat('+sl('b',['—','auto-fit','nowrap'])+', minmax('+sl('c',['—','250px','250fr'])+', '+sl('d',['—','1fr','wrap'])+'));\n}</code></pre>',
+ f:r=>{const v=['grid','auto-fit','250px','1fr'];return $$('select',r).filter((x,i)=>x.value==v[i]).length/4},e:'Правильно: display: grid; repeat(auto-fit, minmax(250px, 1fr)).'},
+mc('Золоте правило сучасної верстки:',['Grid — для скелета сторінки, Flexbox — для дрібних елементів усередині комірок','Flexbox — для скелета, Grid — лише для меню','Використовувати лише Grid','Використовувати лише Flexbox'],0,.5,'Grid — макрорівень, Flexbox — мікрорівень; вони доповнюють одне одного.')];
+$('#tsl').innerHTML=TS.map((t,i)=>{const h=t.h.replace(/name="q"/g,`name="q${i}"`);return `<div class="c" id="q${i}"><b>Завдання ${i+1}</b> <span style="color:var(--mu)">(${String(t.p).replace('.',',')} б.)</span>${h}<button class="b">Перевірити</button><div class="fb"></div></div>`}).join('');
+TS.forEach((t,i)=>{const r=$('#q'+i);$('button',r).onclick=function(){const v=t.f(r);ts[i]=v*t.p;this.disabled=true;$$('input,select',r).forEach(x=>x.disabled=true);const ok=v>=.999;fb(r,ok,(ok?'✅ Правильно! ':v>0?'🟡 Частково: ':'❌ Неправильно. ')+(ok?'':t.e)+' <b>+'+(Math.round(v*t.p*100)/100).toString().replace('.',',')+' б.</b>')}});
+function grade(){const a=tr.reduce((x,y)=>x+y),b=Math.round(ts.reduce((x,y)=>x+y,0)*100)/100,d=tdone.filter(Boolean).length,k=ts.filter(x=>x!==null).length,tot=a+b,lv=tot>=10.5?'Високий рівень 🏆':tot>=7.5?'Достатній рівень 👍':tot>=4?'Середній рівень — повторіть теорію':'Початковий рівень — перегляньте розділ «Теорія»';
+$('#grc').innerHTML=`<h2>Результат</h2><div class="big">${String(Math.round(tot*100)/100).replace('.',',')} / 12</div><div class="bar"><div style="width:${tot/12*100}%"></div></div><p>${lv}</p><div class="tw"><table><tr><th>Розділ</th><th>Виконано</th><th>Бали</th></tr><tr><td>Тренажер</td><td>${d} / 4</td><td>${a} / 4</td></tr><tr><td>Тест</td><td>${k} / 10</td><td>${String(b).replace('.',',')} / 8</td></tr></table></div>${d<4||k<10?'<p class="tip">Не всі завдання виконано — поверніться й завершіть їх, щоб отримати повну оцінку.</p>':''}<button class="b" onclick="location.reload()">Пройти знову</button>`}
+</script></body></html>
